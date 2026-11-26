@@ -1,6 +1,6 @@
 // src/lib/engine.ts
 // THE CORE ENGINE — Strategy → Locations → Unique Content → Deployable Project
-// Powered by Groq (free tier: 14,400 requests/day, ultra-fast Llama 3)
+// Powered by OpenAI GPT-6 Luna
 
 // ── TYPES ────────────────────────────────────────────────────────────
 export interface Strategy {
@@ -51,17 +51,22 @@ export interface PageContent {
   structuredData: object
 }
 
-// ── GROQ CLIENT (no SDK needed — plain fetch) ─────────────────────
-async function callGroq(systemPrompt: string, userPrompt: string, maxTokens = 2000): Promise<string> {
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+// ── OPENAI CLIENT (no SDK needed — plain fetch) ───────────────────
+async function callOpenAI(systemPrompt: string, userPrompt: string, maxTokens = 2000): Promise<string> {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OPENAI_API_KEY is not configured')
+  }
+
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+      'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile', // Best free model on Groq
-      max_tokens: maxTokens,
+      model: 'gpt-6-luna',
+      max_completion_tokens: maxTokens,
+      reasoning_effort: 'none',
       temperature: 0.7,
       response_format: { type: 'json_object' }, // Forces valid JSON output
       messages: [
@@ -73,16 +78,18 @@ async function callGroq(systemPrompt: string, userPrompt: string, maxTokens = 20
 
   if (!res.ok) {
     const err = await res.text()
-    throw new Error(`Groq API error ${res.status}: ${err}`)
+    throw new Error(`OpenAI API error ${res.status}: ${err}`)
   }
 
   const data = await res.json()
-  return data.choices[0].message.content
+  const content = data.choices?.[0]?.message?.content
+  if (!content) throw new Error('OpenAI returned no content')
+  return content
 }
 
 // ── STEP 1: GENERATE STRATEGY ────────────────────────────────────────
 export async function generateStrategy(prompt: string): Promise<Strategy> {
-  const text = await callGroq(
+  const text = await callOpenAI(
     `You are an expert programmatic SEO strategist.
 Analyse a business description and create a complete SEO strategy.
 Return ONLY valid JSON matching the exact structure requested. No explanation.`,
@@ -155,7 +162,7 @@ export async function generatePageContent(
     ? `${location.city}, ${location.parent}`
     : location.city
 
-  const text = await callGroq(
+  const text = await callOpenAI(
     `You write concise, factual, SEO-optimised B2B landing page content.
 Sound like a knowledgeable local business advisor. Never use buzzwords or hype.
 Return ONLY valid JSON matching the exact structure requested.`,

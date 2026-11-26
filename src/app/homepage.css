@@ -18,6 +18,9 @@ body {
   color: var(--ink);
   font-family: 'Libre Baskerville', Georgia, serif;
   overflow-x: hidden;
+}
+
+body:has(.cursor) {
   cursor: none;
 }
 

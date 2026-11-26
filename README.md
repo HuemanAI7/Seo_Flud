@@ -6,7 +6,7 @@ Next.js project with 100K location pages ready to deploy to Google.
 
 ## Stack
 - Next.js 14 (App Router)
-- Claude API (claude-haiku — fast + cheap)
+- OpenAI API (GPT-6 Luna)
 - Prisma + PostgreSQL (Neon.tech — free)
 - Stripe (payments)
 - Resend (email)
@@ -31,7 +31,7 @@ npm install
 
 ### 3. Set up environment variables
 Copy .env.example to .env.local and fill in:
-- ANTHROPIC_API_KEY — from console.anthropic.com
+- OPENAI_API_KEY — from platform.openai.com (also set this in Railway)
 - DATABASE_URL — from Neon.tech
 - NEXTAUTH_SECRET — run: openssl rand -base64 32
 - STRIPE_SECRET_KEY — from dashboard.stripe.com (test mode first)
@@ -106,14 +106,6 @@ prisma/
 
 ---
 
-## Cost per user (FREE tier)
-- Strategy generation: ~$0.002 (claude-haiku)
-- 100 page contents: ~$0.10 (claude-haiku)
-- Total per free user: ~$0.10
-
-At 100 free users: ~$10 API cost. Trivially affordable.
-
-## Cost per STARTER user (1,000 pages)
-- 1,000 page contents: ~$1.00
-- Stripe fees on £29: ~£1.20
-- Net margin: ~£26.80 per customer/month (92%)
+## API costs
+OpenAI usage is billed by token. Actual costs depend on the prompt and generated output;
+check current GPT-6 Luna pricing and your usage in the OpenAI dashboard.
